@@ -12,7 +12,7 @@ class TokenUsageService(
     fun fetchUsage(apiKey: String, nowMillis: Long = System.currentTimeMillis()): TokenUsageSummary {
         val connection = URL(endpoint).openConnection() as HttpURLConnection
         connection.requestMethod = "GET"
-        connection.setRequestProperty("Authorization", "Bearer ".plus(apiKey))
+        connection.setRequestProperty(AUTH_HEADER, bearerToken(apiKey))
         connection.setRequestProperty("Accept", "application/json")
         connection.connectTimeout = 10_000
         connection.readTimeout = 10_000
@@ -29,5 +29,12 @@ class TokenUsageService(
         } finally {
             connection.disconnect()
         }
+    }
+
+    private fun bearerToken(apiKey: String): String = AUTH_SCHEME + " " + apiKey
+
+    private companion object {
+        const val AUTH_HEADER = "Authorization"
+        const val AUTH_SCHEME = "Bearer"
     }
 }

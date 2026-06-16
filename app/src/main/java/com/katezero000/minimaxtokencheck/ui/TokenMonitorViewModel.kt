@@ -18,6 +18,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private const val DEFAULT_REFRESH_MINUTES_TEXT = "15"
+private const val DEFAULT_REFRESH_MINUTES = 15L
+
 class TokenMonitorViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = UsageRepository(AppDatabase.getInstance(application).usageSnapshotDao())
 
@@ -56,7 +59,9 @@ class TokenMonitorViewModel(application: Application) : AndroidViewModel(applica
         monitorJob = viewModelScope.launch {
             while (isActive) {
                 refreshNow()
-                delay((uiState.value.refreshMinutes.toLongOrNull() ?: 15L).coerceAtLeast(1L) * 60_000L)
+                val refreshMinutes =
+                    uiState.value.refreshMinutes.toLongOrNull()?.coerceAtLeast(1L) ?: DEFAULT_REFRESH_MINUTES
+                delay(refreshMinutes * 60_000L)
             }
         }
     }
@@ -106,7 +111,7 @@ class TokenMonitorViewModel(application: Application) : AndroidViewModel(applica
 
 data class TokenMonitorUiState(
     val apiKey: String = "",
-    val refreshMinutes: String = "15",
+    val refreshMinutes: String = DEFAULT_REFRESH_MINUTES_TEXT,
     val historyQuery: String = "",
     val latest: UsageSnapshot? = null,
     val history: List<UsageSnapshot> = emptyList(),
